@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Pakar AI - Rosintan Sitinjak</title>
+    <style>
+        /* Palet Warna: Baby Blue & Cigarette Gray */
+        :root { 
+            --baby-blue: #A2D2FF; 
+            --light-blue: #E3F2FD;
+            --ash-gray: #535c68; /* Abu Rokok */
+            --light-ash: #f1f2f6;
+            --dark-gray: #2d3436;
+            --white: #ffffff;
+            --success-bg: #dff9fb;
+            --fail-bg: #f5f6fa;
+        }
+
+        body { 
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
+            background-color: var(--light-ash); 
+            margin: 0; 
+            padding: 40px 20px;
+            color: var(--dark-gray);
+        }
+
+        .container { 
+            max-width: 900px; 
+            margin: auto; 
+            background: var(--white); 
+            padding: 0; 
+            border-radius: 20px; 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.05); 
+            overflow: hidden;
+            border: 1px solid #dcdde1;
+        }
+
+        header { 
+            text-align: center; 
+            background-color: var(--baby-blue);
+            padding: 40px 20px;
+            border-bottom: 5px solid var(--ash-gray);
+        }
+
+        header h1 { 
+            color: var(--dark-gray); 
+            margin: 0; 
+            font-size: 1.8rem;
+            text-transform: uppercase; 
+            letter-spacing: 2px; 
+        }
+
+        header h2 { 
+            color: var(--ash-gray); 
+            font-size: 1rem; 
+            margin-top: 10px; 
+            font-weight: 400;
+        }
+
+        /* Style untuk Nama & NIM di Header */
+        .user-info {
+            margin-top: 15px;
+            font-weight: bold;
+            color: var(--ash-gray);
+            background: rgba(255, 255, 255, 0.4);
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            border: 1px solid rgba(83, 92, 104, 0.2);
+        }
+        
+        .main-content {
+            padding: 30px;
+        }
+
+        .section-title { 
+            border-left: 5px solid var(--baby-blue);
+            color: var(--ash-gray); 
+            padding: 5px 15px; 
+            margin: 20px 0; 
+            font-size: 1.2rem; 
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        
+        .symptom-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); 
+            gap: 15px; 
+        }
+
+        .symptom-card { 
+            background: var(--light-ash); 
+            border: 1px solid #dcdde1; 
+            padding: 15px; 
+            border-radius: 12px; 
+            display: flex; 
+            align-items: center; 
+            transition: all 0.3s ease; 
+            cursor: pointer; 
+        }
+
+        .symptom-card:hover { 
+            border-color: var(--baby-blue); 
+            background: var(--light-blue);
+            transform: translateY(-2px);
+        }
+
+        .symptom-card input[type="checkbox"] { 
+            width: 22px; 
+            height: 22px; 
+            margin-right: 15px; 
+            cursor: pointer;
+            accent-color: var(--ash-gray);
+        }
+
+        .symptom-card label { 
+            cursor: pointer; 
+            font-size: 0.95rem; 
+            line-height: 1.4;
+            flex: 1; 
+        }
+
+        .controls { 
+            text-align: center; 
+            margin: 40px 0 20px 0; 
+        }
+
+        button { 
+            padding: 16px 40px; 
+            font-size: 1rem; 
+            border-radius: 12px; 
+            border: none; 
+            cursor: pointer; 
+            font-weight: bold; 
+            transition: all 0.3s ease; 
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-diagnosa { 
+            background: var(--ash-gray); 
+            color: var(--white); 
+            box-shadow: 0 5px 15px rgba(83, 92, 104, 0.3);
+        }
+
+        .btn-diagnosa:hover { 
+            background: var(--dark-gray); 
+            transform: scale(1.05);
+        }
+
+        .btn-reset { 
+            background: var(--baby-blue); 
+            color: var(--dark-gray); 
+            margin-left: 15px; 
+        }
+
+        #resultArea { 
+            margin-top: 20px;
+            padding: 30px; 
+            border-radius: 15px; 
+            display: none; 
+            animation: fadeIn 0.6s ease; 
+            border: 2px solid transparent;
+        }
+
+        .result-success { 
+            background: var(--success-bg); 
+            border-color: var(--baby-blue);
+            color: var(--ash-gray); 
+        }
+
+        .result-fail { 
+            background: var(--fail-bg); 
+            border-color: #dcdde1;
+            color: #7f8c8d; 
+        }
+        
+        .diagnosis-item { 
+            margin-bottom: 20px; 
+            padding-bottom: 15px; 
+            border-bottom: 1px solid rgba(0,0,0,0.05); 
+        }
+
+        .evidence { 
+            font-size: 0.85rem; 
+            color: var(--ash-gray); 
+            background: rgba(255,255,255,0.5);
+            padding: 5px 10px;
+            border-radius: 5px;
+            display: inline-block;
+            margin-top: 8px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            background: var(--light-ash);
+            color: var(--ash-gray);
+            font-size: 0.85rem;
+            border-top: 1px solid #dcdde1;
+        }
+
+        @keyframes fadeIn { 
+            from { opacity: 0; transform: translateY(20px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+
+        @media (max-width: 600px) { 
+            .symptom-grid { grid-template-columns: 1fr; } 
+            button { width: 100%; margin: 10px 0; }
+            .btn-reset { margin-left: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Deteksi Kerusakan Komputer</h1>
+        <h2>Sistem Pakar Berbasis Forward Chaining</h2>
+        <!-- Identitas Kamu -->
+        <div class="user-info">Rosintan Sitinjak | 2381014</div>
+    </header>
+
+    <div class="main-content">
+        <div class="section-title">Observasi Gejala (Fakta)</div>
+        <div id="symptomContainer" class="symptom-grid">
+            <!-- Checkbox dimuat oleh JS -->
+        </div>
+
+        <div class="controls">
+            <button class="btn-diagnosa" onclick="prosesDiagnosa()">Mulai Diagnosa</button>
+            <button class="btn-reset" onclick="location.reload()">Reset</button>
+        </div>
+
+        <div id="resultArea"></div>
+    </div>
+
+    <footer>
+        <!-- &copy; 2024 Tugas AI - Rosintan Sitinjak (2381014) -->
+    </footer>
+</div>
+
+<script>
+    const daftarGejala = [
+        { id: "B1", text: "Tidak ada gambar tertampil di monitor" },
+        { id: "B2", text: "Terdapat garis horisontal / vertikal ditengah monitor" },
+        { id: "B3", text: "Tidak ada tampilan awal bios" },
+        { id: "B4", text: "Muncul pesan error pada bios" },
+        { id: "B5", text: "Alarm bios berbunyi" },
+        { id: "B6", text: "Terdengar suara aneh pada HDD" },
+        { id: "B7", text: "Sering terjadi hang/crash saat menjalankan aplikasi" },
+        { id: "B8", text: "Selalu Scandisk ketika booting" },
+        { id: "B9", text: "Muncul pesan error saat menjalankan game atau aplikasi grafis" },
+        { id: "B10", text: "Device driver informasi tidak terdeteksi dalam device manager" },
+        { id: "B11", text: "Tiba-tiba OS melakukan restart otomatis" },
+        { id: "B12", text: "Keluarnya blue screen pada OS Windows" },
+        { id: "B13", text: "Suara tetap tidak keluar meskipun driver/setting sudah sesuai" },
+        { id: "B14", text: "Muncul pesan error saat menjalankan aplikasi audio" },
+        { id: "B15", text: "Muncul pesan error saat pertama OS di load dari HDD" },
+        { id: "B16", text: "Kipas pendingin tidak berputar" },
+        { id: "B17", text: "Sering tiba-tiba mati tanpa sebab" },
+        { id: "B18", text: "Muncul pesan windows kekurangan virtual memori" },
+        { id: "B19", text: "Aplikasi berjalan lambat / respon input lambat" },
+        { id: "B20", text: "Kinerja grafis terasa sangat berat (game/manipulasi gambar)" },
+        { id: "B21", text: "Device tidak terdeteksi dalam bios" },
+        { id: "B22", text: "Informasi deteksi yang salah dalam bios" },
+        { id: "B23", text: "Hanya sebagian perangkat yang bekerja" },
+        { id: "B24", text: "Sebagian/seluruh karakter inputan mati" },
+        { id: "B25", text: "Pointer mouse tidak merespon gerakan mouse" }
+    ];
+
+    const daftarKerusakan = {
+        "A1": "MONITOR RUSAK", "A2": "MEMORI RUSAK", "A3": "HDD RUSAK", "A4": "VGA RUSAK",
+        "A5": "SOUND CARD RUSAK", "A6": "OS BERMASALAH", "A7": "APLIKASI RUSAK", "A8": "PSU RUSAK",
+        "A9": "PROSESOR RUSAK", "A10": "MEMORY KURANG (PERLU UPGRADE RAM)",
+        "A11": "MEMORY VGA KURANG (PERLU UPGRADE VGA)", "A12": "CLOCK PROSOR KURANG TINGGI (PERLU UPGRADE PROSESOR)",
+        "A13": "KABEL IDE RUSAK", "A14": "KURANG DAYA PADA PSU (PERLU UPGRADE PSU)",
+        "A15": "PERANGKAT USB RUSAK", "A16": "KEYBOARD RUSAK", "A17": "MOUSE RUSAK"
+    };
+
+    const basisAturan = [
+        { rule: 1, if: ["B1", "B2"], then: "A1" },
+        { rule: 2, if: ["B3", "B4", "B5", "B11", "B12"], then: "A2" },
+        { rule: 3, if: ["B6", "B7", "B8", "B10", "B21", "B22"], then: "A3" },
+        { rule: 4, if: ["B1", "B3", "B5", "B9", "B10", "B12", "B13"], then: "A4" },
+        { rule: 5, if: ["B10", "B13", "B14"], then: "A5" },
+        { rule: 6, if: ["B11", "B15"], then: "A6" },
+        { rule: 7, if: ["B7", "B12"], then: "A7" },
+        { rule: 8, if: ["B16", "B17"], then: "A8" },
+        { rule: 9, if: ["B1", "B3", "B4", "B5"], then: "A9" },
+        { rule: 10, if: ["B18", "B19"], then: "A10" },
+        { rule: 11, if: ["B9", "B20"], then: "A11" },
+        { rule: 12, if: ["B19"], then: "A12" },
+        { rule: 13, if: ["B21"], then: "A13" },
+        { rule: 14, if: ["B5", "B23"], then: "A14" },
+        { rule: 15, if: ["B10"], then: "A15" },
+        { rule: 16, if: ["B10", "B24"], then: "A16" },
+        { rule: 17, if: ["B10", "B25"], then: "A17" }
+    ];
+
+    const container = document.getElementById('symptomContainer');
+    daftarGejala.forEach(g => {
+        container.innerHTML += `
+            <div class="symptom-card" onclick="toggleCheck('${g.id}')">
+                <input type="checkbox" id="${g.id}" value="${g.id}" onclick="event.stopPropagation()">
+                <label><strong>${g.id}</strong> - ${g.text}</label>
+            </div>
+        `;
+    });
+
+    function toggleCheck(id) {
+        const cb = document.getElementById(id);
+        cb.checked = !cb.checked;
+    }
+
+    function prosesDiagnosa() {
+        const faktaPilihan = Array.from(document.querySelectorAll('input[type="checkbox"]:checked'))
+                                  .map(cb => cb.value);
+
+        const resultArea = document.getElementById('resultArea');
+        resultArea.style.display = 'block';
+        resultArea.innerHTML = "";
+
+        if (faktaPilihan.length === 0) {
+            resultArea.className = "result-fail";
+            resultArea.innerHTML = "<h3>Fakta Tidak Ditemukan</h3><p>Mohon pilih satu atau lebih gejala yang dialami perangkat Anda.</p>";
+            return;
+        }
+
+        let temuan = [];
+        basisAturan.forEach(r => {
+            const cocok = r.if.every(gejalaId => faktaPilihan.includes(gejalaId));
+            if (cocok) {
+                temuan.push({ kodeA: r.then, namaA: daftarKerusakan[r.then], noRule: r.rule, gejalaRule: r.if });
+            }
+        });
+
+        if (temuan.length > 0) {
+            resultArea.className = "result-success";
+            let content = "<h3 style='margin-top:0'>Hasil Analisis Sistem:</h3>";
+            temuan.forEach(t => {
+                content += `
+                    <div class="diagnosis-item">
+                        <strong style="display:block; font-size:1.2rem; margin-bottom:5px;">${t.namaA} (${t.kodeA})</strong>
+                        <span class="evidence">Berdasarkan Aturan (Rule) ${t.noRule}: IF ${t.gejalaRule.join(" AND ")}</span>
+                    </div>
+                `;
+            });
+            resultArea.innerHTML = content;
+        } else {
+            resultArea.className = "result-fail";
+            resultArea.innerHTML = "<h3>Diagnosis Tidak Ditemukan</h3><p>Kombinasi gejala yang Anda berikan tidak cocok dengan Rule Base yang tersedia.</p>";
+        }
+        resultArea.scrollIntoView({ behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>
